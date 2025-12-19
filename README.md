@@ -5,7 +5,7 @@ A API permite cadastrar, listar, buscar e remover gastos e cartões, além de fo
 
 ---
 
-## 🚀 Tecnologias Utilizadas
+## 🖥️ Tecnologias Utilizadas
 
 - Python 3
 - Flask
@@ -27,8 +27,9 @@ Antes de iniciar, certifique-se de ter instalado:
 ## ⚙️ Instalação e Configuração
 
 ###  Clonar o repositório
+```bash
 git clone https://github.com/RobertoGarrahan/easy-gastos-mvp1-back
-cd backend
+``` 
 
 ### Instalar Dependências
 pip install flask flask-cors flasgger
