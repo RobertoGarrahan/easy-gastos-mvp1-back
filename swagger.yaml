@@ -1,0 +1,330 @@
+openapi: 3.0.0
+info:
+  title: EasyGastos API
+  description: Documentação da API do sistema EasyGastos.
+  version: 1.0.0
+
+servers:
+  - url: http://127.0.0.1:5000
+    description: Servidor local
+
+paths:
+  /cadastrar_cartao:
+    post:
+      summary: Cadastrar um novo cartão
+      description: Cria um cartão com nome, limite e datas de fechamento e vencimento.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartaoInput'
+      responses:
+        '200':
+          description: Cartão cadastrado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: Cartão cadastrado com sucesso!
+        '400':
+          description: Dados inválidos
+        '500':
+          description: Erro interno do servidor
+
+  /listar_cartoes:
+    get:
+      summary: Listar todos os cartões
+      description: Retorna uma lista com todos os cartões cadastrados.
+      responses:
+        '200':
+          description: Lista de cartões
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cartao'
+        '500':
+          description: Erro interno do servidor
+
+  /buscar_cartao/{id}:
+    get:
+      summary: Buscar cartão por ID
+      description: Retorna os dados de um cartão específico.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID do cartão
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Cartão encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cartao'
+        '404':
+          description: Cartão não encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Cartão não encontrado
+        '500':
+          description: Erro interno do servidor
+
+  /deletar_cartao/{id}:
+    delete:
+      summary: Deletar cartão
+      description: Remove um cartão do sistema pelo ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID do cartão
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Cartão deletado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: Cartão deletado com sucesso
+        '500':
+          description: Erro interno do servidor
+
+  /cadastrar_gasto:
+    post:
+      summary: Cadastrar um gasto
+      description: >
+        Cadastra um novo gasto, podendo ser enviado tanto pelo formulário
+        principal quanto pelo modal. Suporta gastos com ou sem cartão.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GastoInput'
+      responses:
+        '200':
+          description: Gasto cadastrado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: Gasto cadastrado com sucesso!
+        '400':
+          description: Dados inválidos
+        '500':
+          description: Erro interno do servidor
+
+  /listar_gastos:
+    get:
+      summary: Listar todos os gastos
+      description: Retorna todos os gastos cadastrados, incluindo o nome do cartão quando houver.
+      responses:
+        '200':
+          description: Lista de gastos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Gasto'
+        '500':
+          description: Erro interno do servidor
+
+  /buscar_por_categoria/{categoria}:
+    get:
+      summary: Buscar gastos por categoria
+      description: Retorna todos os gastos de uma categoria específica.
+      parameters:
+        - name: categoria
+          in: path
+          required: true
+          description: Categoria do gasto
+          schema:
+            type: string
+            example: alimentacao
+      responses:
+        '200':
+          description: Lista de gastos filtrados por categoria
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Gasto'
+        '500':
+          description: Erro interno do servidor
+
+  /deletar_gasto/{id}:
+    delete:
+      summary: Deletar gasto
+      description: Remove um gasto do sistema pelo ID.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID do gasto
+          schema:
+            type: integer
+            example: 10
+      responses:
+        '200':
+          description: Gasto deletado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensagem:
+                    type: string
+                    example: Gasto deletado com sucesso
+        '404':
+          description: Gasto não encontrado
+        '500':
+          description: Erro interno do servidor
+
+components:
+  schemas:
+    Cartao:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          example: Nubank
+        limite:
+          type: number
+          example: 3000.00
+        dia_fechamento:
+          type: integer
+          example: 10
+        dia_vencimento:
+          type: integer
+          example: 20
+
+    CartaoInput:
+      type: object
+      required:
+        - nome
+        - limite
+        - dia_fechamento
+        - dia_vencimento
+      properties:
+        nome:
+          type: string
+          example: Nubank
+        limite:
+          type: number
+          example: 3000.00
+        dia_fechamento:
+          type: integer
+          example: 10
+        dia_vencimento:
+          type: integer
+          example: 20
+
+    Gasto:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        valor:
+          type: number
+          example: 120.50
+        descricao:
+          type: string
+          example: Supermercado
+        categoria:
+          type: string
+          example: alimentacao
+        data:
+          type: string
+          format: date
+          example: 2025-09-01
+        tipo_pagamento:
+          type: string
+          example: cartao
+        cartao_id:
+          type: integer
+          nullable: true
+        cartao_nome:
+          type: string
+          nullable: true
+        tipo_cartao:
+          type: string
+          nullable: true
+        parcelado:
+          type: integer
+          example: 1
+        num_parcelas:
+          type: integer
+          nullable: true
+        parcela_atual:
+          type: integer
+          nullable: true
+
+    GastoInput:
+      type: object
+      required:
+        - valor
+        - descricao
+        - categoria
+        - data
+        - tipo_pagamento
+      properties:
+        valor:
+          type: number
+          example: 120.50
+        descricao:
+          type: string
+          example: Supermercado
+        categoria:
+          type: string
+          example: alimentacao
+        data:
+          type: string
+          format: date
+          example: 2025-09-01
+        tipo_pagamento:
+          type: string
+          example: cartao
+        cartao_id:
+          type: integer
+          nullable: true
+        tipo_cartao:
+          type: string
+          nullable: true
+        parcelado:
+          type: integer
+          example: 1
+        num_parcelas:
+          type: integer
+          nullable: true
+        parcela_atual:
+          type: integer
+          nullable: true
