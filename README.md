@@ -26,12 +26,12 @@ Antes de iniciar, certifique-se de ter instalado:
 
 ## ⚙️ Instalação e Configuração
 
-### 1️⃣ Clonar o repositório
+###  Clonar o repositório
 git clone https://github.com/RobertoGarrahan/easy-gastos-mvp1-back
 cd backend
 
-## Instalar Dependências
+### Instalar Dependências
 pip install flask flask-cors flasgger
 
-## Executando a API
+### Executando a API
 python app.py
